@@ -33,7 +33,7 @@ Panel para registrar tu base de cuentas, en un solo archivo (`index.html`).
   comitentes para sumar a una licitación (ella confirma). Colección `licitaciones`.
 - **Tomar ganancia (+10%):** segunda solapa de Tareas pendientes. Con **Importar rendimientos** se sube el Excel de rendimientos
   por posición (Comitente, Ticker, Pppc Mep, Precio Actual Mep) y lista, por cliente, los activos 10% o más arriba del precio de
-  compra en USD MEP (el % se puede cambiar). **+ Tarea** crea la tarea en Mis tareas y el tilde verde marca al cliente como hecho:
+  compra en USD MEP (el % se puede cambiar, con botones rápidos +1%, +5% y +10%; el panel recuerda el último elegido). **+ Tarea** crea la tarea en Mis tareas y el tilde verde marca al cliente como hecho:
   baja a "Hechos" (y si tenía la tarea abierta, la cierra; al revés, marcar como hecha la tarea "Tomar ganancia…" en Mis tareas
   también pasa al cliente a Hechos). La etiqueta de la tarea queda en el cliente: "Tarea creada · pendiente" mientras está abierta y
   "Tarea hecha ✓" cuando se hace; arriba se cuentan las tareas armadas, hechas, pendientes y los clientes sin tarea. **⬇ Imagen** (general, por grupo o en cada cliente) baja una imagen

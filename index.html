@@ -167,6 +167,8 @@
   .tk-done summary { padding: 11px 16px; border-top: 1px solid var(--border); cursor: pointer; color: var(--muted); font-size: 13px; }
   .gan-ctl { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; padding: 0 16px 12px; color: var(--muted); font-size: 12.5px; }
   .gan-ctl input { width: 64px; font: 13px var(--font-body); padding: 4px 8px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg); color: var(--text); }
+  .gan-umb { display: inline-flex; gap: 6px; } .gan-umb .chip { font-size: 12px; padding: 4px 10px; }
+  .gan-umb .chip.on { background: var(--accent); color: var(--on-accent); }
   .gan-ctl label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; }
   #tareasBox .scroll { overflow-x: auto; border-top: 1px solid var(--border); }
   #tareasBox .gan { min-width: 760px; }
@@ -870,7 +872,8 @@ let licBusy = false, licLive = '', licCtl = null;
 // Tomar ganancia: informe de rendimientos por posición en "ganancias/actual" {fecha, fileName, rows: [...]}
 let ganancias = null;
 let tkView = 'tareas';            // solapa de Tareas pendientes: 'tareas' o 'ganancias'
-let ganUmbral = 10;               // % de suba desde la compra a partir del cual se sugiere tomar ganancia
+let ganUmbral = (() => { try { return Number(localStorage.getItem('panel-wm-ganumbral')) || 10; } catch { return 10; } })();   // % de suba desde la compra a partir del cual se sugiere tomar ganancia (se recuerda en este navegador)
+const setGanUmbral = v => { ganUmbral = v; try { localStorage.setItem('panel-wm-ganumbral', String(v)); } catch {} };
 const GAN_MIN_USD = 100;          // posiciones más chicas no se listan
 const LOCAL_GAN = 'panel-wm-ganancias-v1';
 // Clientes ya trabajados en Tomar ganancia: {clave (N° de cuenta o nombre): fecha}, en "ganancias/hechas"; sobrevive a un informe nuevo
@@ -2967,7 +2970,7 @@ function renderGanancias() {
   setTareasBox(`
     ${tkSearch('Buscar cliente, N° de cuenta o activo (ej. SPY)…')}
     <div class="tk-head"><h2>${titulo}</h2>${list.length ? `<span class="gan-dl"><button class="btn ghost gan-xls" data-gxls="todos" title="Descargar en Excel el % de ganancia en USD de cada cliente">⬇ Excel</button><button class="btn ghost gan-xls" data-gimg="todos" title="Descargar una imagen con el resumen por cliente">⬇ Imagen</button></span>` : ''}<span>${q ? 'Búsqueda: ' : ''}${plural(list.length, 'cliente', 'clientes')} · ${plural(npos, 'posición', 'posiciones')}${cart ? ` · USD ${fmtUSD(tval)} en cartera` : ''} · USD ${fmtUSD(tot)} de ${cart ? 'resultado' : 'ganancia'}${dud ? ` · ${plural(dud, 'posición', 'posiciones')} para revisar (no se suman)` : ''}</span></div>
-    <div class="gan-ctl">${cart ? '' : `<label>Avisar desde <input id="ganUmbral" type="number" min="1" max="500" step="1" value="${ganUmbral}"> % de suba desde la compra</label>`}
+    <div class="gan-ctl">${cart ? '' : `<label>Avisar desde <input id="ganUmbral" type="number" min="1" max="500" step="1" value="${ganUmbral}"> % de suba desde la compra</label><span class="gan-umb">${[1, 5, 10].map(v => `<button type="button" class="chip ${ganUmbral === v ? 'on' : ''}" data-gumb="${v}" aria-pressed="${ganUmbral === v}">+${v}%</button>`).join('')}</span>`}
       ${list.length && !cart ? `<span class="gan-tk">Tareas armadas: <b>${tkHechas + tkPend}</b> · <span class="ok">✓ ${plural(tkHechas, 'hecha', 'hechas')}</span> · <span class="pend">${plural(tkPend, 'pendiente', 'pendientes')}</span> · ${plural(list.length - tkHechas - tkPend, 'cliente', 'clientes')} sin tarea</span>` : ''}
       <span>Rendimientos en USD MEP · informe del ${esc(fmtDate(ganancias.fecha))} (${esc(ganancias.fileName)}) · ${cart ? 'todos los activos de cada cliente' : `sin fondos ni posiciones de menos de USD ${GAN_MIN_USD}`}</span></div>
     ${list.length ? (() => {
@@ -3114,9 +3117,10 @@ const fmtPrecio = v => v >= 100 ? fmtUSD(v) : v.toLocaleString('es-AR', { maximu
 document.addEventListener('change', e => {
   if (e.target.id !== 'ganUmbral') return;
   const v = Math.round(Number(e.target.value));
-  if (v >= 1) ganUmbral = v; else e.target.value = ganUmbral;
+  if (v >= 1) setGanUmbral(v); else e.target.value = ganUmbral;
   render();
 });
+$('#tareasBox').addEventListener('click', e => { const u = e.target.closest('[data-gumb]'); if (u) { setGanUmbral(Number(u.dataset.gumb)); render(); } });
 $('#tareasBox').addEventListener('click', async e => {
   const b = e.target.closest('[data-gact]'); if (!b) return;
   if (b.dataset.gact === 'ver') { tkView = 'tareas'; render(); return; }
